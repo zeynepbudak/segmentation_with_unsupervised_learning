@@ -1,47 +1,47 @@
- Gözetimsiz Öğrenme ile Müşteri Segmentasyonu (Customer Segmentation with Unsupervised Learning)
+# Customer Segmentation with Unsupervised Learning
 
- İş Problemi (Business Problem)
- Unsupervised Learning yöntemleriyle (Kmeans, Hierarchical Clustering )  müşteriler kümelere ayrılıp ve davranışları gözlemlenmek istenmektedir.
+Grouping the customers of an omnichannel shoe retailer (FLO) into segments with **K-Means** and **hierarchical clustering**, and describing each segment.
 
- Veri Seti Hikayesi
+## Business problem
 
+FLO wants to group its customers by their shopping behaviour, without predefined labels, so that each segment can get its own marketing strategy.
 
- Veri seti son alışverişlerini 2020 - 2021 yıllarında OmniChannel(hem online hem offline) olarak yapan müşterilerin geçmiş alışveriş davranışlarından
- elde edilen bilgilerden oluşmaktadır.
+## Data
 
- 20.000 gözlem, 13 değişken
+About 20,000 customers who made their last purchase in 2020–2021 and shopped both online and offline.
 
-- master_id: Eşsiz müşteri numarası
-- order_channel : Alışveriş yapılan platforma ait hangi kanalın kullanıldığı (Android, ios, Desktop, Mobile, Offline)
-- last_order_channel : En son alışverişin yapıldığı kanal
-- first_order_date : Müşterinin yaptığı ilk alışveriş tarihi
-- last_order_date : Müşterinin yaptığı son alışveriş tarihi
-- last_order_date_online : Muşterinin online platformda yaptığı son alışveriş tarihi
-- last_order_date_offline : Muşterinin offline platformda yaptığı son alışveriş tarihi
-- order_num_total_ever_online : Müşterinin online platformda yaptığı toplam alışveriş sayısı
-- order_num_total_ever_offline : Müşterinin offline'da yaptığı toplam alışveriş sayısı
-- customer_value_total_ever_offline : Müşterinin offline alışverişlerinde ödediği toplam ücret
-- customer_value_total_ever_online : Müşterinin online alışverişlerinde ödediği toplam ücret
-- interested_in_categories_12 : Müşterinin son 12 ayda alışveriş yaptığı kategorilerin listesi
-- store_type : 3 farklı companyi ifade eder. A company'sinden alışveriş yapan kişi B'dende yaptı ise A,B şeklinde yazılmıştır.
+| Column | Description |
+|---|---|
+| `master_id` | Unique customer ID |
+| `order_channel` | Channel used for shopping (Android, iOS, Desktop, Mobile, Offline) |
+| `last_order_channel` | Channel of the most recent purchase |
+| `first_order_date` / `last_order_date` | Dates of the first and the most recent purchase |
+| `last_order_date_online` / `last_order_date_offline` | Most recent online / offline purchase date |
+| `order_num_total_ever_online` / `_offline` | Total number of online / offline purchases |
+| `customer_value_total_ever_online` / `_offline` | Total online / offline spend |
+| `interested_in_categories_12` | Categories bought in the last 12 months |
+| `store_type` | Companies the customer bought from (A, B, C) |
 
+> The dataset is private and is not included in this repository.
 
+## Method
 
- GÖREVLER
+1. **Features:** online and offline purchase counts, online and offline spend, **recency** (days since the last purchase) and **tenure** (days between the first and the last purchase).
+2. **Transformation:** all features are strongly right-skewed, so they are log-transformed and then scaled to the 0–1 range. Without scaling, spend (in hundreds) would dominate purchase counts (single digits) in the distance calculation.
+3. **K-Means:** the number of clusters is chosen with the **elbow method** (within-cluster sum of squares) and the **silhouette score** (how well each customer fits its own cluster compared with the nearest other cluster).
+4. **Hierarchical clustering** with Ward linkage. The number of clusters is chosen from the dendrogram.
+5. **Segment profiles:** mean and median of each feature per segment, and a cross-table that shows how the two segmentations overlap.
 
+## How to run
 
-- GÖREV 1: Veriyi Hazırlama
- 1. flo_data_20K.csv.csv verisini okuyunuz.
- 2. Müşterileri segmentlerken kullanacağınız değişkenleri seçiniz. Tenure(Müşterinin yaşı), Recency (en son kaç gün önce alışveriş yaptığı) gibi yeni değişkenler oluşturabilirsiniz.
+```bash
+pip install -r requirements.txt
+python customer_segmentation.py --data data/flo_data_20K.csv
+python customer_segmentation.py --data data/flo_data_20K.csv --k-kmeans 6 --k-hierarchical 5
+```
 
-- GÖREV 2: K-Means ile Müşteri Segmentasyonu
- 1. Değişkenleri standartlaştırınız.
- 2. Optimum küme sayısını belirleyiniz.
- 3. Modelinizi oluşturunuz ve müşterilerinizi segmentleyiniz.
- 4. Herbir segmenti istatistiksel olarak inceleyeniz.
+The script prints the elbow and silhouette scores and the segment profiles. It saves the segment of each customer and the figures (`choosing_k.png`, `dendrogram.png`) in the `output/` folder. Hierarchical clustering on all 20,000 customers needs a few GB of memory.
 
-- GÖREV 3: Hierarchical Clustering ile Müşteri Segmentasyonu
- 1. Görev 2'de standırlaştırdığınız dataframe'i kullanarak optimum küme sayısını belirleyiniz.
- 2. Modelinizi oluşturunuz ve müşterileriniz segmentleyiniz.
- 3. Herbir segmenti istatistiksel olarak inceleyeniz.
+## Tech stack
 
+Python, pandas, scikit-learn, SciPy, matplotlib
